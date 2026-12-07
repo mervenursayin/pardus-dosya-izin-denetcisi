@@ -76,3 +76,72 @@ rapor_uret() {
         return 1
     fi
 }
+
+# Seçilen dosyanın izinlerini (chmod) ve sahibini (chown) değiştirir
+izin_ve_sahip_degistir() {
+    local hedef_dosya="$1"
+    local yeni_izin="$2"
+    local yeni_sahip="$3"
+
+    if [[ ! -e "$hedef_dosya" ]]; then
+        echo "HATA: Dosya bulunamadi -> $hedef_dosya" >&2
+        log_yaz "HATA" "Degisiklik icin dosya bulunamadi: $hedef_dosya"
+        return 1
+    fi
+
+    # İzin değiştirme (girildiyse)
+    if [[ -n "$yeni_izin" ]]; then
+        if [[ ! "$yeni_izin" =~ ^[0-7]{3,4}$ ]]; then
+            echo "HATA: Gecersiz izin formati (Ornek: 644 veya 755)" >&2
+            return 1
+        fi
+        if chmod "$yeni_izin" "$hedef_dosya" 2>>"$LOG_DOSYASI"; then
+            echo "Izin guncellendi ($yeni_izin): $hedef_dosya"
+            log_yaz "BILGI" "chmod $yeni_izin uygulandi -> $hedef_dosya"
+        else
+            echo "HATA: chmod islemi basarisiz oldu." >&2
+            return 1
+        fi
+    fi
+
+    # Sahip değiştirme (girildiyse ve root yetkisi varsa)
+    if [[ -n "$yeni_sahip" ]]; then
+        if ! yetki_kontrol; then
+            return 1
+        fi
+        if chown "$yeni_sahip" "$hedef_dosya" 2>>"$LOG_DOSYASI"; then
+            echo "Sahip guncellendi ($yeni_sahip): $hedef_dosya"
+            log_yaz "BILGI" "chown $yeni_sahip uygulandi -> $hedef_dosya"
+        else
+            echo "HATA: chown islemi basarisiz oldu." >&2
+            return 1
+        fi
+    fi
+}
+
+# Bir dizine önceden tanımlı şablonu (dizinler:dosyalar, örn: 755:644) uygular
+sablon_uygula() {
+    local hedef_dizin="${1:-$HEDEF_DIZIN}"
+    local sablon="${2:-$VARSAYILAN_SABLON}"
+    local dizin_izni="${sablon%%:*}"
+    local dosya_izni="${sablon##*:}"
+
+    if [[ ! -d "$hedef_dizin" ]]; then
+        echo "HATA: Hedef dizin bulunamadi -> $hedef_dizin" >&2
+        return 1
+    fi
+
+    if [[ ! "$sablon" =~ ^[0-7]{3}:[0-7]{3}$ ]]; then
+        echo "HATA: Gecersiz sablon formati (Beklenen: 755:644)" >&2
+        return 1
+    fi
+
+    if find "$hedef_dizin" -type d -exec chmod "$dizin_izni" {} + 2>>"$LOG_DOSYASI" && \
+       find "$hedef_dizin" -type f -exec chmod "$dosya_izni" {} + 2>>"$LOG_DOSYASI"; then
+        echo "Sablon basariyla uygulandi ($sablon) -> $hedef_dizin"
+        log_yaz "BILGI" "Sablon ($sablon) uygulandi: $hedef_dizin"
+    else
+        echo "HATA: Sablon uygulanirken hata olustu." >&2
+        return 1
+    fi
+}
