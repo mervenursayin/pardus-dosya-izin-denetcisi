@@ -33,3 +33,46 @@ yetki_kontrol() {
     fi
     return 0
 }
+
+
+# Herkese yazılabilir, sahipsiz ve çalıştırılabilir betikleri tarar
+riskli_dosyalari_tara() {
+    local hedef="${1:-$HEDEF_DIZIN}"
+    if [[ ! -d "$hedef" ]]; then
+        echo "HATA: Gecersiz dizin -> $hedef" >&2
+        log_yaz "HATA" "Tarama icin gecersiz dizin girildi: $hedef"
+        return 1
+    fi
+
+    echo "=== HERKESE YAZILABILIR DOSYALAR (777 / o+w) ==="
+    find "$hedef" -type f -perm -0002 2>>"$LOG_DOSYASI"
+
+    echo -e "\n=== SAHIBI VEYA GRUBU OLMAYAN DOSYALAR ==="
+    find "$hedef" \( -nouser -o -nogroup \) 2>>"$LOG_DOSYASI"
+
+    echo -e "\n=== CALISTIRMA IZNI OLAN BETIKLER (Pipe + Regex) ==="
+    find "$hedef" -type f -perm /111 2>>"$LOG_DOSYASI" | grep -E '\.(sh|py|pl|bash)$' | sort | uniq
+
+    log_yaz "BILGI" "Riskli dosya taramasi tamamlandi: $hedef"
+}
+
+# Tarama sonucunu tarihli rapor dosyasına kaydeder
+# Tarama sonucunu tarihli rapor dosyasına kaydeder
+rapor_uret() {
+    local hedef="${1:-$HEDEF_DIZIN}"
+    local zaman_damgasi
+    local rapor_dosyasi
+
+    zaman_damgasi=$(date '+%Y%m%d_%H%M%S')
+    rapor_dosyasi="$RAPOR_DIZINI/izin_raporu_${zaman_damgasi}.txt"
+    mkdir -p "$RAPOR_DIZINI"
+
+    if riskli_dosyalari_tara "$hedef" > "$rapor_dosyasi"; then
+        echo "Rapor olusturuldu: $rapor_dosyasi"
+        log_yaz "BILGI" "Rapor dosyasi uretildi: $rapor_dosyasi"
+    else
+        echo "HATA: Rapor olusturulamadi." >&2
+        rm -f "$rapor_dosyasi"
+        return 1
+    fi
+}
