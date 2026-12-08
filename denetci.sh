@@ -14,6 +14,8 @@ source "$AYAR_DOSYASI"
 source "$BETIK_DIZINI/lib/cekirdek.sh"
 # shellcheck source=lib/tui.sh
 source "$BETIK_DIZINI/lib/tui.sh"
+# shellcheck source=lib/gui.sh
+source "$BETIK_DIZINI/lib/gui.sh"
 
 if ! bagimlilik_kontrol; then
     exit 1
@@ -54,7 +56,7 @@ case "$1" in
         tui_baslat
         ;;
     --gui)
-        echo "GUI arayuzu bir sonraki adimda baglanacak."
+        gui_baslat
         ;;
     *)
         yardim_goster
