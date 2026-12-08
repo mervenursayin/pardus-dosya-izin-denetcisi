@@ -12,6 +12,8 @@ fi
 source "$AYAR_DOSYASI"
 # shellcheck source=lib/cekirdek.sh
 source "$BETIK_DIZINI/lib/cekirdek.sh"
+# shellcheck source=lib/tui.sh
+source "$BETIK_DIZINI/lib/tui.sh"
 
 if ! bagimlilik_kontrol; then
     exit 1
@@ -49,7 +51,7 @@ case "$1" in
         cron_kaldir
         ;;
     --tui)
-        echo "TUI arayuzu bir sonraki adimda baglanacak."
+        tui_baslat
         ;;
     --gui)
         echo "GUI arayuzu bir sonraki adimda baglanacak."
