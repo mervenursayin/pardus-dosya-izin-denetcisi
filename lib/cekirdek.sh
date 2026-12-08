@@ -145,3 +145,42 @@ sablon_uygula() {
         return 1
     fi
 }
+
+# Rapor üretme işlevini crontab'a ekler (Her gün 09:00)
+cron_ekle() {
+    local betik_yolu
+    betik_yolu="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/denetci.sh"
+    local cron_satiri="0 9 * * * $betik_yolu --rapor"
+
+    if crontab -l 2>/dev/null | grep -Fq "$betik_yolu --rapor"; then
+        echo "BILGI: Cron gorevi zaten tanimli."
+        return 0
+    fi
+
+    if (crontab -l 2>/dev/null; echo "$cron_satiri") | crontab - 2>>"$LOG_DOSYASI"; then
+        echo "Cron gorevi eklendi: $cron_satiri"
+        log_yaz "BILGI" "Crontab gorevi eklendi: $cron_satiri"
+    else
+        echo "HATA: Cron gorevi eklenemedi." >&2
+        return 1
+    fi
+}
+
+# Betiğe ait cron görevini crontab'dan kaldırır
+cron_kaldir() {
+    local betik_yolu
+    betik_yolu="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/denetci.sh"
+
+    if ! crontab -l 2>/dev/null | grep -Fq "$betik_yolu --rapor"; then
+        echo "BILGI: Kaldirilacak aktif cron gorevi bulunamadi."
+        return 0
+    fi
+
+    if crontab -l 2>/dev/null | grep -Fv "$betik_yolu --rapor" | crontab - 2>>"$LOG_DOSYASI"; then
+        echo "Cron gorevi kaldirildi."
+        log_yaz "BILGI" "Crontab gorevi kaldirildi"
+    else
+        echo "HATA: Cron gorevi kaldirilamadi." >&2
+        return 1
+    fi
+}
