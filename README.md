@@ -74,6 +74,7 @@ chmod +x denetci.sh
 ![CLI Kullanımı](ekran_goruntuleri/cli_kullanim.png)
 
 Arayüz açmadan doğrudan parametrelerle çalışır; otomasyon ve cron görevleri için uygundur:
+
 Bash
 
 # Yardım menüsünü görüntüler
@@ -95,22 +96,23 @@ Bash
 ./denetci.sh --cron-ekle
 ./denetci.sh --cron-kaldir
 
+```
 2. Terminal Kullanıcı Arayüzü (TUI - Whiptail)
 ![TUI Menüsü](ekran_goruntuleri/tui_menu.png)
 
 SSH bağlantılarında veya grafik ortamın bulunmadığı sunucularda etkileşimli terminal menüsü sunar:
-Bash
+```Bash
 
 ./denetci.sh --tui
-
+```
 3. Grafik Kullanıcı Arayüzü (GUI - Zenity)
-![GUI Penceresi](ekran_goruntuleri/gui_pencere.png)
+![CLI Kullanımı](ekran_goruntuleri/gui_pencere.png)
 
 Masaüstü kullanıcıları için dosya/dizin seçici pencereler ve görsel bildirimlerle kolay kullanım sağlar:
-Bash
+```Bash
 
 ./denetci.sh --gui
-
+```
 ## 📋 Zorunlu Özellikler ve Kod Karşılıkları Tablosu
 
 Proje yönergesinin 4. bölümünde belirtilen tüm zorunlu teknik gereksinimlerin kod içerisindeki dosya ve satır karşılıkları aşağıda listelenmiştir:
