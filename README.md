@@ -10,7 +10,7 @@ Aracın temel amacı; belirlenen dizin ağaçlarında güvenlik zafiyeti oluştu
 
 Projenin Pardus üzerindeki kurulumunu, kod yapısını ve üç çalışma kipinin (CLI, TUI, GUI) canlı testlerini içeren tanıtım videosuna aşağıdaki bağlantıdan ulaşabilirsiniz:
 
-* **YouTube Video Bağlantısı:** [BURAYA_YOUTUBE_VIDEO_LINKINI_YAPISTIR]
+* **YouTube Video Bağlantısı:** [(https://www.youtube.com/@MerveNur_Say%C4%B1n)]
 
 ---
 
